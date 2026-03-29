@@ -526,6 +526,13 @@ fn handle_response(remote_name: Option<&str>, res: Result<Response>) -> Result<C
         {
             Ok(ControlFlow::Continue(()))
         }
+        // During network topology changes, multiple nodes may try to create the same
+        // index on a target node. If another node already created it, that's fine.
+        Err(Error::FromRemoteWhenExporting { code, .. })
+            if code == Code::IndexAlreadyExists.name() =>
+        {
+            Ok(ControlFlow::Continue(()))
+        }
         Err(Error::FromRemoteWhenExporting { code, message, .. })
             if code == Code::ImportTaskUnknownRemote.name() =>
         {
