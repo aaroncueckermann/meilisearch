@@ -358,7 +358,7 @@ impl IndexScheduler {
                             metadata.task_key = None;
                         }
                         if control_flow.is_break() {
-                            return Ok(());
+                            return Err(Error::ExportRejectedByRemote);
                         }
                     }
                     buffer.extend_from_slice(&tmp_buffer);

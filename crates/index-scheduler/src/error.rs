@@ -173,6 +173,8 @@ pub enum Error {
     Export(Box<Self>),
     #[error("Failed to export documents to remote server {code} ({type}): {message} <{link}>")]
     FromRemoteWhenExporting { message: String, code: String, r#type: String, link: String },
+    #[error("Remote rejected the document export, documents will be kept locally")]
+    ExportRejectedByRemote,
     #[error("Failed to rollback for index `{index}`: {rollback_outcome} ")]
     RollbackFailed { index: String, rollback_outcome: RollbackOutcome },
     #[error(transparent)]
@@ -248,6 +250,7 @@ impl Error {
             | Error::TaskDeletionWithEmptyQuery
             | Error::TaskCancelationWithEmptyQuery
             | Error::FromRemoteWhenExporting { .. }
+            | Error::ExportRejectedByRemote
             | Error::AbortedTask
             | Error::S3Error { .. }
             | Error::S3HttpError(_)
@@ -342,6 +345,7 @@ impl ErrorCode for Error {
             Error::Milli { error, .. } => error.error_code(),
             Error::ProcessBatchPanicked(_) => Code::Internal,
             Error::FromRemoteWhenExporting { .. } => Code::Internal,
+            Error::ExportRejectedByRemote => Code::Internal,
             Error::Heed(e) => e.error_code(),
             Error::HeedTransaction(e) => e.error_code(),
             Error::FileStore(e) => e.error_code(),
